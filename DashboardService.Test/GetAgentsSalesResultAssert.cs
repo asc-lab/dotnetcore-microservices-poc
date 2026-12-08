@@ -1,6 +1,5 @@
 using DashboardService.Api.Queries;
-using FluentAssertions;
-using FluentAssertions.Primitives;
+using Xunit;
 
 namespace DashboardService.Test;
 
@@ -12,28 +11,30 @@ public static class GetAgentsSalesResultAssert
     }
 }
 
-public class
-    GetAgentsSalesResultAssertions : ReferenceTypeAssertions<GetAgentsSalesResult, GetAgentsSalesResultAssertions>
+public class GetAgentsSalesResultAssertions
 {
-    public GetAgentsSalesResultAssertions(GetAgentsSalesResult subject) : base(subject)
+    public GetAgentsSalesResultAssertions(GetAgentsSalesResult subject)
     {
+        Subject = subject;
     }
 
-    protected override string Identifier => "GetAgentsSalesResult";
+    private GetAgentsSalesResult Subject { get; }
 
-    public AndConstraint<GetAgentsSalesResultAssertions> HaveAgentSales(string agent, long count, decimal premium)
+    public GetAgentsSalesResultAssertions And => this;
+
+    public GetAgentsSalesResultAssertions HaveAgentSales(string agent, long count, decimal premium)
     {
         var agentSales = Subject.PerAgentTotal[agent];
-        agentSales.Should().NotBeNull();
-        agentSales.PoliciesCount.Should().Be(count);
-        agentSales.PremiumAmount.Should().Be(premium);
+        Assert.NotNull(agentSales);
+        Assert.Equal(count, agentSales.PoliciesCount);
+        Assert.Equal(premium, agentSales.PremiumAmount);
 
-        return new AndConstraint<GetAgentsSalesResultAssertions>(this);
+        return this;
     }
 
-    public AndConstraint<GetAgentsSalesResultAssertions> HaveResultsForAgents(int expectedAgentsCount)
+    public GetAgentsSalesResultAssertions HaveResultsForAgents(int expectedAgentsCount)
     {
-        Subject.PerAgentTotal.Count.Should().Be(expectedAgentsCount);
-        return new AndConstraint<GetAgentsSalesResultAssertions>(this);
+        Assert.Equal(expectedAgentsCount, Subject.PerAgentTotal.Count);
+        return this;
     }
 }

@@ -1,6 +1,5 @@
 using DashboardService.Api.Queries;
-using FluentAssertions;
-using FluentAssertions.Primitives;
+using Xunit;
 
 namespace DashboardService.Test;
 
@@ -12,29 +11,31 @@ public static class GetTotalSalesResultAssert
     }
 }
 
-public class
-    GetTotalSalesResultAssertions : ReferenceTypeAssertions<GetTotalSalesResult, GetTotalSalesResultAssertions>
+public class GetTotalSalesResultAssertions
 {
-    public GetTotalSalesResultAssertions(GetTotalSalesResult subject) : base(subject)
+    public GetTotalSalesResultAssertions(GetTotalSalesResult subject)
     {
+        Subject = subject;
     }
 
-    protected override string Identifier => "GetTotalSalesResultAssertions";
+    private GetTotalSalesResult Subject { get; }
 
-    public AndConstraint<GetTotalSalesResultAssertions> HaveTotal(long count, decimal premium)
+    public GetTotalSalesResultAssertions And => this;
+
+    public GetTotalSalesResultAssertions HaveTotal(long count, decimal premium)
     {
-        Subject.Total.PoliciesCount.Should().Be(count);
-        Subject.Total.PremiumAmount.Should().Be(premium);
-        return new AndConstraint<GetTotalSalesResultAssertions>(this);
+        Assert.Equal(count, Subject.Total.PoliciesCount);
+        Assert.Equal(premium, Subject.Total.PremiumAmount);
+        return this;
     }
 
-    public AndConstraint<GetTotalSalesResultAssertions> HaveProductTotal(string product, long count,
+    public GetTotalSalesResultAssertions HaveProductTotal(string product, long count,
         decimal premium)
     {
         var productTotal = Subject.PerProductTotal[product];
-        productTotal.Should().NotBeNull();
-        productTotal.PoliciesCount.Should().Be(count);
-        productTotal.PremiumAmount.Should().Be(premium);
-        return new AndConstraint<GetTotalSalesResultAssertions>(this);
+        Assert.NotNull(productTotal);
+        Assert.Equal(count, productTotal.PoliciesCount);
+        Assert.Equal(premium, productTotal.PremiumAmount);
+        return this;
     }
 }

@@ -1,7 +1,6 @@
 using System.Linq;
 using DashboardService.Api.Queries;
-using FluentAssertions;
-using FluentAssertions.Primitives;
+using Xunit;
 
 namespace DashboardService.Test;
 
@@ -13,23 +12,25 @@ public static class GetSalesTrendsResultAssert
     }
 }
 
-public class
-    GetSalesTrendsResultAssertions : ReferenceTypeAssertions<GetSalesTrendsResult, GetSalesTrendsResultAssertions>
+public class GetSalesTrendsResultAssertions
 {
-    public GetSalesTrendsResultAssertions(GetSalesTrendsResult subject) : base(subject)
+    public GetSalesTrendsResultAssertions(GetSalesTrendsResult subject)
     {
+        Subject = subject;
     }
 
-    protected override string Identifier => "GetSalesTrendsResult";
+    private GetSalesTrendsResult Subject { get; }
 
-    public AndConstraint<GetSalesTrendsResultAssertions> HavePeriods(int expectedNumberOfPeriods)
+    public GetSalesTrendsResultAssertions And => this;
+
+    public GetSalesTrendsResultAssertions HavePeriods(int expectedNumberOfPeriods)
     {
-        Subject.PeriodsSales.Count.Should().Be(expectedNumberOfPeriods);
+        Assert.Equal(expectedNumberOfPeriods, Subject.PeriodsSales.Count);
 
-        return new AndConstraint<GetSalesTrendsResultAssertions>(this);
+        return this;
     }
 
-    public AndConstraint<GetSalesTrendsResultAssertions> HaveSalesForMonth(int year, int month,
+    public GetSalesTrendsResultAssertions HaveSalesForMonth(int year, int month,
         decimal expectedSales, int expectedCount)
     {
         var salesInMonth = Subject
@@ -41,9 +42,11 @@ public class
             .Where(p => p.PeriodDate.Year == year && p.PeriodDate.Month == month)
             .Sum(p => p.Sales.PoliciesCount);
 
-        salesInMonth.Should().Be(expectedSales, $"we expected {expectedSales} for {year}-{month}");
-        countInMonth.Should().Be(countInMonth, $"we expected {countInMonth} for {year}-{month}");
+        Assert.True(expectedSales == salesInMonth,
+            $"we expected sales of {expectedSales} for {year}-{month} but found {salesInMonth}");
+        Assert.True(expectedCount == countInMonth,
+            $"we expected {expectedCount} policies for {year}-{month} but found {countInMonth}");
 
-        return new AndConstraint<GetSalesTrendsResultAssertions>(this);
+        return this;
     }
 }
